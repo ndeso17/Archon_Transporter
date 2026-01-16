@@ -21,9 +21,10 @@ Halo developer! Ini adalah dokumentasi resmi untuk sistem kontrol **Robot Archon
   - [🎮 Cara Konek Stick PS3](#-cara-konek-stick-ps3)
   - [📡 Sensor-Sensor Canggih](#-sensor-sensor-canggih)
   - [🕹️ Kendali \& Operasi Robot](#️-kendali--operasi-robot)
-    - [1. Tombol \& Fungsi (Mapping)](#1-tombol--fungsi-mapping)
-    - [2. Mode Robot (State Machine)](#2-mode-robot-state-machine)
-    - [3. Fitur Keselamatan (Assistive Control)](#3-fitur-keselamatan-assistive-control)
+    - [1. Tombol \& Fungsi (Keypad Lengkap)](#1-tombol--fungsi-keypad-lengkap)
+    - [2. Mode Operasi](#2-mode-operasi)
+    - [3. Fitur Debugging \& Setup](#3-fitur-debugging--setup)
+    - [4. Fitur Keselamatan (Safety)](#4-fitur-keselamatan-safety)
 
 ---
 
@@ -162,43 +163,46 @@ Biar robotnya gak "buta", kita pasangin beberapa sensor:
 
 ## 🕹️ Kendali & Operasi Robot
 
-Berikut adalah cara driver mengendalikan robot menggunakan Stick PS3 alias **Controller**.
+Berikut adalah mapping tombol untuk **Robot Archon V1**.
 
-### 1. Tombol & Fungsi (Mapping)
+### 1. Tombol & Fungsi (Keypad Lengkap)
 
-| Tombol PS3        | Fungsi Utama            | Keterangan                                     |
-| :---------------- | :---------------------- | :--------------------------------------------- |
-| **Analog Kiri**   | Gerak Robot             | Y: Maju/Mundur, X: Geser Kiri/Kanan (Strafing) |
-| **Analog Kanan**  | Putar Robot             | X: Putar Poros (Rotating)                      |
-| **Segitiga (△)**  | Angkat Lengan           | Naikkan Manipulator                            |
-| **Silang (X)**    | Turunin Lengan          | Turunkan Manipulator                           |
-| **Kotak (□)**     | Tutup Capit             | Jepit Objek (Close Gripper)                    |
-| **Lingkaran (O)** | Buka Capit              | Lepas Objek (Open Gripper)                     |
-| **R1**            | Mode Manual / Transport | Pindah mode (tergantung kondisi)               |
-| **L1**            | Mode Pick / Drop        | Pindah mode presisi (tergantung kondisi)       |
-| **L2**            | Mode Transport          | Dari Manual ke Transport                       |
-| **SELECT**        | Reset / Standby         | Kembali ke Mode READY                          |
+| Tombol            | Fungsi                | Keterangan                                                                                                   |
+| :---------------- | :-------------------- | :----------------------------------------------------------------------------------------------------------- |
+| **L1**            | **GANTI MODE**        | Tombol sakti. Tekan untuk pindah **MANUAL <-> AUTO**. _Catatan: Auto hanya bisa aktif jika SEMUA sensor OK._ |
+| **R1**            | **GAS CEPAT**         | Maju kecepatan penuh (Turbo).                                                                                |
+| **R2**            | **GAS LAMBAT**        | Maju kecepatan rendah (Presisi).                                                                             |
+| **L2**            | **REM / MUNDUR**      | Rem Analog. Makin dalam ditekan, makin kencang mundurnya.                                                    |
+| **Analog Kiri**   | **MANUVER**           | Bergerak Maju, Mundur, Geser Kanan/Kiri.                                                                     |
+| **Analog Kanan**  | **ROTAI / KOMBINASI** | Putar poros robot atau kombinasi serong.                                                                     |
+| **Segitiga (△)**  | **LIFT NAIK**         | _Hold-to-Run_. Tahan untuk menaikkan, lepas untuk berhenti.                                                  |
+| **Silang (X)**    | **LIFT TURUN**        | _Hold-to-Run_. Tahan untuk menurunkan.                                                                       |
+| **Kotak (□)**     | **GRIPPER TUTUP**     | _Hold-to-Run_. Tahan untuk menjepit.                                                                         |
+| **Lingkaran (O)** | **GRIPPER BUKA**      | _Hold-to-Run_. Tahan untuk melepas.                                                                          |
+| **SELECT**        | **RESET / PANIC**     | Tombol darurat. Reset sistem kembali ke mode MANUAL/READY dan stop semua motor.                              |
 
-### 2. Mode Robot (State Machine)
+### 2. Mode Operasi
 
-Robot ini punya beberapa "Kepribadian" atau Mode biar gampang dikendaliin sesuai situasi:
+Robot ini sekarang lebih simpel dengan 2 mode utama:
 
-1.  **State BOOT**: Baru nyala. Nunggu sistem siap.
-2.  **State WAIT CONTROLLER**: Nunggu koneksi stick PS3. Kalau stick putus, robot otomatis masuk sini demi keamanan.
-3.  **State READY (Standby)**: Robot diem & aman. Mode awal setelah konek.
-4.  **State MOVE MANUAL**: Mode Balap! Kecepatan penuh (`Speed 1.0`). Rotasi bebas.
-5.  **State PICK HUMAN**: Mode Hati-Hati. Kecepatan pelan (`Speed 0.4`) biar presisi pas ngambil korban.
-6.  **State TRANSPORT**: Mode Bawa Beban. Kecepatan sedang (`Speed 0.6`) dan stabil.
-7.  **State DROP HUMAN**: Mode Naruh. Sangat pelan (`Speed 0.3`) biar korban gak kebanting.
-8.  **State ERROR**: Kalau ada sensor bahaya (misal mau ngeguling), robot mati total disini. Reset pake tombol SELECT.
+1.  **MANUAL MODE (Default)**
+    - Pilot memegang kendali penuh.
+    - Semua tombol fungsi di atas aktif.
+2.  **AUTO MODE**
+    - Robot bergerak sendiri sesuai algoritma (Placeholder).
+    - **Syarat Masuk**: Semua sensor (Jarak, Limit, Encoder, IMU) **HARUS AKTIF**. Jika ada satu saja yang mati/false, robot akan menolak masuk mode Auto.
+    - **Cara Keluar**: Tekan **L1** atau **SELECT** untuk membatalkan dan kembali ke Manual.
 
-### 3. Fitur Keselamatan (Assistive Control)
+### 3. Fitur Debugging & Setup
 
-Robot ini pinter, dia bakal bantuin kamu:
+- **Setup Awal**: Saat robot nyala, cek Serial Monitor. Ketik `1` untuk reset pairing (ganti stick), atau biarkan 5 detik untuk lanjut (reconnect stick lama).
+- **Serial Log**: Semua aksi tercatat di Serial Monitor dengan bahasa manusia (Contoh: "Drive: MAJU CEPAT", "Analog: SERONG KANAN").
 
-- **Anti-Nabrak**: Kalau sensor depan liat tembok deket (< 15cm) pas lagi maju, robot otomatis ngerem (Speed 50%) & bunyi alarm.
-- **Anti-Guling**: Kalau robot miring banget (deteksi IMU), robot langsung mati total biar gak kebalik.
-- **Failsafe Koneksi**: Kalau bluetooth stick putus, robot langsung berhenti. Gak bakal lari sendiri.
+### 4. Fitur Keselamatan (Safety)
+
+- **Anti-Auto**: Mencegah mode otomatis jalan jika sensor rusak/mati.
+- **Auto-Stop**: Lengan & Capit otomatis berhenti jika tombol dilepas (mencegah motor burnout).
+- **Failsafe**: Jika koneksi stick putus, robot mati total.
 
 ---
 

@@ -11,8 +11,9 @@ public:
     void begin();
     
     // Gripper
-    void openGripper();
-    void closeGripper();
+    void openGripper(); // Panggil berulang untuk gerak
+    void closeGripper(); // Panggil berulang untuk gerak
+    void stopGripper(); // Detach atau diam
     void setGripperAngle(int angle);
     
     // Lifter
@@ -22,6 +23,7 @@ public:
 
 private:
     Servo gripperServo;
+    int currentAngle; // Sudut saat ini
     const int OPEN_ANGLE = 90;
     const int CLOSE_ANGLE = 180;
     

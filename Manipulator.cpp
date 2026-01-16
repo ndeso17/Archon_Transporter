@@ -11,7 +11,8 @@ void Manipulator::begin() {
 
     // Setup Gripper
     gripperServo.attach(GRIPPER_PIN);
-    openGripper(); // Buka default
+    currentAngle = OPEN_ANGLE; // Default awal
+    gripperServo.write(currentAngle);
 }
 
 void Manipulator::setLiftMotor(int speed) {
@@ -46,16 +47,34 @@ void Manipulator::stopLift() {
 }
 
 void Manipulator::openGripper() {
-    gripperServo.write(OPEN_ANGLE);
+    // Gerak perlahan ke arah OPEN (Decrement Angle)
+    if (currentAngle > OPEN_ANGLE) {
+        currentAngle -= 2; // Kecepatan gerak (bisa disesuaikan)
+        if (currentAngle < OPEN_ANGLE) currentAngle = OPEN_ANGLE;
+        gripperServo.write(currentAngle);
+        delay(10); // Sedikit delay agar tidak terlalu instan (Opsional)
+    }
 }
 
 void Manipulator::closeGripper() {
-    gripperServo.write(CLOSE_ANGLE);
+    // Gerak perlahan ke arah CLOSE (Increment Angle)
+    if (currentAngle < CLOSE_ANGLE) {
+        currentAngle += 2; 
+        if (currentAngle > CLOSE_ANGLE) currentAngle = CLOSE_ANGLE;
+        gripperServo.write(currentAngle);
+        delay(10);
+    }
+}
+
+void Manipulator::stopGripper() {
+    // Tidak melakukan apa-apa karena servo otomatis diam di posisi terakhir
+    // Opsi: gripperServo.detach() jika ingin hemat daya, tapi capit bisa lepas
 }
 
 void Manipulator::setGripperAngle(int angle) {
     // Penjepit keamanan (Safety clamp)
     if (angle < 0) angle = 0;
     if (angle > 180) angle = 180;
-    gripperServo.write(angle);
+    currentAngle = angle;
+    gripperServo.write(currentAngle);
 }

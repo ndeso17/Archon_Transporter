@@ -12,12 +12,14 @@ public:
     
     // Status
     bool isConnected();
+    void clearKeys(); // Hapus bonding lama (Simulasi "Scan Mode")
     
     // Sumbu (Dinormalisasi -255 ke 255)
     int getAxisLX();
     int getAxisLY();
     int getAxisRX();
     int getAxisRY(); // Opsional
+    int getAnalogL2(); // Trigger L2 (0-255)
     
     // Tombol
     bool buttonTriangle();

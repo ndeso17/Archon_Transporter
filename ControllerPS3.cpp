@@ -26,8 +26,13 @@ void ControllerPS3::begin() {
     Serial.print("Bluepad32 Firmware: ");
     Serial.println(fv);
     
+    // Setup callback
     BP32.setup(&ControllerPS3::onConnected, &ControllerPS3::onDisconnected);
-    BP32.forgetBluetoothKeys(); // Opsi: memastikan pairing baru jika diperlukan
+}
+
+void ControllerPS3::clearKeys() {
+    BP32.forgetBluetoothKeys();
+    Serial.println("Bluetooth Keys Cleared! (Ready for New Pairing)");
 }
 
 void ControllerPS3::update() {
@@ -64,6 +69,11 @@ int ControllerPS3::getAxisRY() {
     int val = myController->axisRY();
     if (abs(val) < 20) return 0;
     return map(val, -512, 512, -255, 255);
+}
+
+int ControllerPS3::getAnalogL2() {
+    if (!isConnected()) return 0;
+    return myController->brake(); // Nilai 0 - 255
 }
 
 bool ControllerPS3::buttonTriangle() { return isConnected() && myController->y(); }
